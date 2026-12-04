@@ -1,0 +1,11 @@
+.env
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+data/comments.db
+data/*.sqlite3
+data/api_comments.csv
+.pytest_cache/
+.vscode/
+*.log
