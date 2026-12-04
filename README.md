@@ -94,11 +94,6 @@ Jika akses ditolak, token habis masa berlaku, jenis media/akun tidak didukung, a
     ├── .env.example
     ├── data/
     │   └── demo_comments.csv          # 24 komentar sintetis berlabel
-    ├── docs/
-    │   ├── DOKUMENTASI_PROYEK.md
-    │   ├── FORMAT_CSV.md
-    │   ├── PANDUAN_VIDEO.md
-    │   └── PANDUAN_GITHUB_DAN_PENGUMPULAN.md
     ├── static/style.css
     ├── templates/                     # Login dan dashboard
     └── tests/test_app.py
