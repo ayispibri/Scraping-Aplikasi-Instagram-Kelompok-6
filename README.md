@@ -92,8 +92,6 @@ Jika akses ditolak, token habis masa berlaku, jenis media/akun tidak didukung, a
     ├── collect_instagram_comments.py  # Kolektor API resmi
     ├── requirements.txt
     ├── .env.example
-    ├── data/
-    │   └── demo_comments.csv          # 24 komentar sintetis berlabel
     ├── static/style.css
     ├── templates/                     # Login dan dashboard
     └── tests/test_app.py
