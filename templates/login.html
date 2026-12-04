@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block title %}Login · Comment Insights{% endblock %}
+{% block auth_content %}
+<div class="auth-wrapper">
+  <div class="auth-card">
+    <div class="auth-left">
+      <h1>Ubah percakapan menjadi insight.</h1>
+      <p>Platform untuk mengumpulkan komentar Instagram secara berizin dan mengekspornya ke Excel dengan mudah.</p>
+    </div>
+    <div class="auth-right">
+      <h2>Masuk ke akun</h2>
+      <p class="muted">Belum punya akun? <a href="{{ url_for('register') }}">Daftar di sini</a>.</p>
+      
+      <form method="post" class="form-stack">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <label for="username">Username</label>
+        <input type="text" id="username" name="username" required>
+        <label for="password">Password</label>
+        <input type="password" id="password" name="password" required>
+        <button class="button button-primary" type="submit" style="margin-top: 1rem;">Masuk</button>
+      </form>
+      
+      <div class="auth-footer">© 2026 Comment Insights. All rights reserved.</div>
+    </div>
+  </div>
+</div>
+{% endblock %}
