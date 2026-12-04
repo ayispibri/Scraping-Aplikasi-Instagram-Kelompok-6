@@ -1,0 +1,131 @@
+{% extends "base.html" %}
+{% block title %}Dashboard · Comment Insights{% endblock %}
+{% block page_title %}Dashboard{% endblock %}
+
+{% block content %}
+<section class="page-heading">
+  <div class="eyebrow">Ringkasan Data</div>
+  <h1>Dashboard Komentar</h1>
+  <p>Pantau data komentar yang dikumpulkan secara berizin atau diimpor untuk analisis.</p>
+</section>
+
+<!-- Kartu Statistik -->
+<section class="stat-grid">
+  <article class="stat-card">
+    <span class="stat-label">Komentar Terpilih</span>
+    <strong>{{ total }}</strong>
+    <small>Sesuai pencarian dan filter</small>
+  </article>
+  <article class="stat-card">
+    <span class="stat-label">Username Unik</span>
+    <strong>{{ people }}</strong>
+    <small>Terlihat pada hasil terpilih</small>
+  </article>
+  <article class="stat-card">
+    <span class="stat-label">Rentang Grafik</span>
+    <strong>{{ chart|length }} Hari</strong>
+    <small>Aktivitas data tersimpan</small>
+  </article>
+</section>
+
+<!-- Grafik & Form Import -->
+<section class="content-grid">
+  <article class="panel">
+    <div class="panel-heading">
+      <div>
+        <h2>Aktivitas Komentar</h2>
+        <p>7 tanggal terbaru pada database</p>
+      </div>
+    </div>
+    {% if chart %}
+    <div style="display:flex; flex-direction:column; gap:1rem;">
+      {% for item in chart %}
+      <div style="display:flex; align-items:center; gap:1rem;">
+        <span style="width:80px; font-size:0.8rem; color:var(--text-muted);">{{ item.day }}</span>
+        <div style="flex:1; background:#f3f4f6; height:12px; border-radius:6px; overflow:hidden;">
+          <span style="display:block; height:100%; background:var(--primary); width: {{ item.width }}%; border-radius:6px;"></span>
+        </div>
+        <strong style="width:30px; text-align:right; font-size:0.9rem;">{{ item.total }}</strong>
+      </div>
+      {% endfor %}
+    </div>
+    {% else %}
+    <div style="text-align:center; padding:2rem; color:var(--text-muted); font-size:0.9rem;">
+      Belum ada data grafik.
+    </div>
+    {% endif %}
+  </article>
+  
+  <article class="panel">
+    <div class="panel-heading">
+      <div>
+        <h2>Impor Data</h2>
+        <p>Tambahkan CSV ke sistem</p>
+      </div>
+    </div>
+    <form method="post" action="{{ url_for('import_csv') }}" enctype="multipart/form-data" class="form-stack">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <label for="file" style="font-size:0.85rem;">Pilih File CSV</label>
+      <input type="file" id="file" name="file" accept=".csv" required style="font-size:0.85rem;">
+      <button class="button button-primary" type="submit" style="margin-top:0.5rem;">Unggah Data</button>
+    </form>
+  </article>
+</section>
+
+<!-- Tabel Data -->
+<section class="panel">
+  <div class="panel-heading">
+    <div>
+      <h2>Daftar Komentar</h2>
+      <p>Cari username atau isi komentar, lalu sempitkan tanggal dan sumber.</p>
+    </div>
+    <span style="font-weight: 700; color: var(--primary);">{{ total }} Hasil</span>
+  </div>
+  
+  <form method="get" action="{{ url_for('dashboard') }}" class="filter-row">
+    <input type="search" name="q" value="{{ query }}" placeholder="Cari komentar..." style="flex:1; min-width: 200px;">
+    <input type="date" name="start" value="{{ start_date }}">
+    <input type="date" name="end" value="{{ end_date }}">
+    <select name="source">
+      <option value="ALL" {% if source == 'ALL' %}selected{% endif %}>Semua Sumber</option>
+      <option value="META_API" {% if source == 'META_API' %}selected{% endif %}>Meta API</option>
+      <option value="CSV_IMPORT" {% if source == 'CSV_IMPORT' %}selected{% endif %}>Impor CSV</option>
+    </select>
+    <button class="button button-secondary" type="submit">Filter</button>
+    {% if query or start_date or end_date or source != 'ALL' %}
+    <a href="{{ url_for('dashboard') }}" style="font-size:0.85rem; color:var(--text-muted); align-self:center; text-decoration:none;">Reset</a>
+    {% endif %}
+  </form>
+
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Username</th><th>Komentar</th><th>Tanggal</th><th>Like</th><th>Sumber</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for comment in comments %}
+        <tr>
+          <td><strong>{{ comment.username }}</strong></td>
+          <td>{{ comment.comment_text }}</td>
+          <td>{{ comment.created_at|tanggal_wib }}</td>
+          <td>{{ comment.like_count }}</td>
+          <td>
+            <span style="font-size:0.75rem; font-weight:600; background:#f3f4f6; padding:4px 8px; border-radius:4px; color:var(--text-muted);">
+              {{ comment.source }}
+            </span>
+          </td>
+        </tr>
+        {% else %}
+        <tr>
+          <td colspan="5" style="text-align:center; padding:2rem; color:var(--text-muted);">
+            Tidak ada data ditemukan.
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+{% endblock %}
