@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Comment Insights{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  
+  {% if session.get('user_id') %}
+  <!-- LAYOUT DASHBOARD (SIDEBAR KIRI) -->
+  <div class="app-layout">
+    <aside class="sidebar">
+      <a class="brand" href="{{ url_for('dashboard') }}">
+        <span class="brand-mark">IC</span>
+        <div class="brand-text">
+          Comment Insights
+          <small>Analytics Dashboard</small>
+        </div>
+      </a>
+      
+      <div class="sidebar-menu">
+        <div class="menu-label">Menu Utama</div>
+        <a href="{{ url_for('crawling') }}" class="menu-item {% if request.endpoint == 'crawling' %}active{% endif %}">
+          <span>🕸️</span> Crawling Data
+        </a>
+        <a href="{{ url_for('dashboard') }}" class="menu-item {% if request.endpoint == 'dashboard' %}active{% endif %}">
+          <span>📊</span> Dashboard
+        </a>
+      </div>
+
+      <div class="sidebar-bottom">
+        <div class="menu-label" style="margin-top:0;">Akun</div>
+        <div style="padding: 0.5rem; font-size: 0.85rem; font-weight:600;">
+          {{ session.get('username') }}
+          {% if session.get('role') == 'superuser' %}
+            <span style="display:block; font-size:0.7rem; color:var(--primary); font-weight:700; margin-top:2px;">Superuser</span>
+          {% endif %}
+        </div>
+        <form method="post" action="{{ url_for('logout') }}" style="margin-top: 0.5rem;">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <!-- Tombol Keluar mencolok (Warna Merah) -->
+          <button class="button" type="submit" style="width: 100%; text-align: left; padding: 0.6rem 0.75rem; font-size:0.9rem; background-color: #fee2e2; color: #991b1b; border: 1px solid #f87171;">
+            🚪 Keluar
+          </button>
+        </form>
+      </div>
+    </aside>
+
+    <div class="main-wrapper">
+      <header class="topbar">
+        <div style="font-weight: 600; font-size:0.9rem; color: var(--text-muted);">
+          Halaman {% block page_title %}{% endblock %}
+        </div>
+        <div class="topbar-user">
+          <span>Halo, <strong>{{ session.get('username') }}</strong></span>
+        </div>
+      </header>
+
+      <main class="main-content">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+          {% if messages %}
+            <div style="margin-bottom: 1.5rem;">
+              {% for category, message in messages %}
+                <div style="padding:1rem; border-radius:8px; margin-bottom:0.5rem; font-weight:500; font-size:0.9rem; background:{% if category == 'error' %}#fee2e2{% else %}#dcfce7{% endif %}; color:{% if category == 'error' %}#991b1b{% else %}#166534{% endif %};">
+                  {{ message }}
+                </div>
+              {% endfor %}
+            </div>
+          {% endif %}
+        {% endwith %}
+        
+        {% block content %}{% endblock %}
+      </main>
+    </div>
+  </div>
+
+  {% else %}
+  <!-- LAYOUT LOGIN & REGISTER -->
+  {% block auth_content %}{% endblock %}
+  {% endif %}
+
+</body>
+</html>
